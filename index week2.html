@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>작업치료 실행체계: 구성범주와 과정</title>
+<style>
+  :root{
+    --fg:#1B1D22; --fg2:#4D5159; --fg3:#80858E;
+    --bg:#FFFFFF; --bg-subtle:#F4F5F7; --bg-muted:#EAEBEE;
+    --border:#E0E2E6; --border-strong:#C9CCD2;
+    --accent:#5055B1; --accent-press:#3F4391; --accent-soft:#EEF0FA;
+    --positive:#4DAC27; --positive-soft:#EFF7E8;
+    --negative:#EC1F2D; --negative-soft:#FDECEC;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg-subtle); color:var(--fg);
+    font-family:Roboto,"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-size:18px; line-height:1.65; letter-spacing:-0.01em;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  button,input,textarea{font:inherit; letter-spacing:-0.01em}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+  /* progress */
+  .topbar{position:sticky; top:0; z-index:20; background:var(--bg); border-bottom:1px solid var(--border)}
+  .topbar-inner{max-width:720px; margin:0 auto; padding:12px 20px 10px; display:flex; align-items:center; gap:12px}
+  .topbar .where{font-size:15px; font-weight:500; color:var(--fg2); white-space:nowrap}
+  .track{flex:1; height:8px; border-radius:9999px; background:var(--bg-muted); overflow:hidden}
+  .track > i{display:block; height:100%; width:0; background:var(--accent); border-radius:9999px; transition:width .24s cubic-bezier(.4,0,.2,1)}
+  .count{font-size:15px; font-weight:700; color:var(--accent); white-space:nowrap; font-variant-numeric:tabular-nums}
+
+  main{max-width:720px; margin:0 auto; padding:20px 16px 8px}
+  .slide{display:none}
+  .slide.active{display:block; animation:in .24s cubic-bezier(.4,0,.2,1)}
+  @keyframes in{from{opacity:0; transform:translateY(8px)} to{opacity:1; transform:none}}
+  @media (prefers-reduced-motion:reduce){.slide.active{animation:none} .track>i{transition:none}}
+
+  .card{background:var(--bg); border:1px solid var(--border); border-radius:20px; padding:24px 20px}
+  .card + .card{margin-top:16px}
+  .eyebrow{font-size:15px; font-weight:700; color:var(--accent); margin:0 0 8px}
+  h1{font-size:32px; line-height:1.38; font-weight:700; margin:0 0 16px; word-break:keep-all}
+  h2{font-size:27px; line-height:1.42; font-weight:700; margin:0 0 16px; word-break:keep-all}
+  h3{font-size:20px; line-height:1.5; font-weight:700; margin:0 0 8px}
+  p{margin:0 0 12px}
+  .lead{font-size:20px; line-height:1.65}
+  .muted{color:var(--fg2)}
+  .quote{
+    font-size:21px; line-height:1.65; font-weight:500;
+    background:var(--accent-soft); border:1px solid var(--border);
+    border-radius:16px; padding:20px; margin:16px 0;
+  }
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin:16px 0 4px; padding:0; list-style:none}
+  .chips li{border:1px solid var(--border-strong); border-radius:9999px; padding:6px 14px; font-size:16px; font-weight:500; background:var(--bg)}
+  .meta{display:flex; flex-wrap:wrap; gap:8px 16px; color:var(--fg2); font-size:17px; margin-top:16px; padding-top:16px; border-top:1px solid var(--border)}
+
+  .rows{list-style:none; margin:0; padding:0}
+  .rows > li{padding:16px 0; border-top:1px solid var(--border)}
+  .rows > li:first-child{border-top:0; padding-top:4px}
+  .rows > li:last-child{padding-bottom:4px}
+  .rows .t{font-weight:700; font-size:19px}
+  .rows .d{color:var(--fg2); margin-top:2px}
+
+  /* reveal */
+  .reveal-btn{
+    width:100%; min-height:56px; border:1px solid var(--accent); background:var(--bg);
+    color:var(--accent); font-weight:700; font-size:18px; border-radius:12px; padding:12px 16px;
+  }
+  .reveal-btn:active{background:var(--accent-soft)}
+  .reveal-body{display:none; margin-top:12px; background:var(--bg-subtle); border:1px solid var(--border); border-radius:12px; padding:16px}
+  .reveal-body.open{display:block}
+  .reveal-body p:last-child{margin-bottom:0}
+  .reveal-body .rows > li{padding:12px 0}
+  .reveal-body .rows > li:first-child{padding-top:0}
+  .reveal-body .rows > li:last-child{padding-bottom:0}
+
+  /* choice */
+  .choices{display:grid; gap:12px; margin-top:16px}
+  .choice{
+    text-align:left; min-height:56px; padding:14px 16px; font-size:18px;
+    background:var(--bg); border:1px solid var(--border-strong); border-radius:12px; color:var(--fg);
+  }
+  .choice .mark{font-weight:700; color:var(--accent); margin-right:8px}
+  .choice.correct{border-color:var(--positive); background:var(--positive-soft)}
+  .choice.wrong{border-color:var(--negative); background:var(--negative-soft)}
+  .explain{display:none; margin-top:12px; border-radius:12px; padding:16px; font-size:18px}
+  .explain.open{display:block}
+  .explain.ok{background:var(--positive-soft); border:1px solid var(--positive)}
+  .explain.no{background:var(--negative-soft); border:1px solid var(--negative)}
+  .explain p{margin:0}
+
+  /* checklist */
+  .check{display:flex; gap:12px; align-items:flex-start; padding:16px; border:1px solid var(--border); border-radius:12px; background:var(--bg); cursor:pointer; min-height:56px}
+  .check + .check{margin-top:12px}
+  .check input{width:26px; height:26px; flex:0 0 auto; margin:2px 0 0; accent-color:var(--accent)}
+  .check .num{font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums; margin-right:6px}
+  .check .t{font-weight:700}
+  .check .d{color:var(--fg2); font-size:17px}
+  .check.done{background:var(--positive-soft); border-color:var(--positive)}
+  .status{font-size:16px; font-weight:700; color:var(--accent); margin:12px 0 0}
+  .status.complete{color:var(--positive)}
+
+  label.field{display:block; font-weight:700; margin:16px 0 8px}
+  input[type="text"],textarea{
+    width:100%; border:1px solid var(--border-strong); border-radius:12px;
+    padding:14px 16px; font-size:18px; background:var(--bg); color:var(--fg);
+  }
+  textarea{min-height:96px; resize:vertical; line-height:1.6}
+  input[type="text"]{min-height:56px}
+  ::placeholder{color:var(--fg3)}
+  .notice{font-size:15px; color:var(--fg2); margin-top:12px}
+
+  /* selectable chips */
+  .pick{display:flex; flex-wrap:wrap; gap:8px; margin-top:12px}
+  .pick button{
+    min-height:48px; padding:10px 16px; border-radius:9999px; font-size:17px; font-weight:500;
+    border:1px solid var(--border-strong); background:var(--bg); color:var(--fg);
+  }
+  .pick button[aria-pressed="true"]{background:var(--fg); border-color:var(--fg); color:#fff; font-weight:700}
+  .topics{display:grid; gap:12px; margin-top:16px}
+  .topics button{
+    text-align:left; min-height:56px; padding:14px 16px; font-size:18px; font-weight:500;
+    background:var(--bg); border:1px solid var(--border-strong); border-radius:12px; color:var(--fg);
+  }
+  .topics button[aria-pressed="true"]{background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:700}
+  .preview{
+    margin-top:16px; background:var(--accent-soft); border:1px solid var(--border);
+    border-radius:12px; padding:16px; font-size:19px; line-height:1.65;
+  }
+
+  /* steps / timeline */
+  .step{display:flex; gap:16px; padding:16px 0; border-top:1px solid var(--border)}
+  .step:first-child{border-top:0; padding-top:4px}
+  .step:last-child{padding-bottom:4px}
+  .step .n{
+    flex:0 0 auto; width:44px; height:44px; border-radius:9999px;
+    background:var(--accent); color:#fff; font-weight:700; font-size:18px;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .step .t{font-weight:700; font-size:20px}
+  .when{font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums}
+
+  .duo{display:grid; gap:12px; margin-top:4px}
+  .duo .box{border:1px solid var(--border); border-radius:16px; padding:20px; background:var(--bg-subtle)}
+  .duo .box.strong{background:var(--accent-soft)}
+  .duo .en{font-size:15px; font-weight:700; color:var(--accent); font-variant-numeric:tabular-nums}
+  .duo h3{font-size:22px; margin:2px 0 8px}
+  .duo p{margin:0; color:var(--fg2)}
+  .grid4{display:grid; gap:12px; margin-top:4px}
+  .grid4 .box{border:1px solid var(--border); border-radius:16px; padding:20px; background:var(--bg-subtle)}
+  .grid4 h3{font-size:20px; margin:0 0 6px}
+  .grid4 p{margin:0; color:var(--fg2)}
+  @media (min-width:560px){ .grid4{grid-template-columns:1fr 1fr} }
+  @media (min-width:640px){ .duo{grid-template-columns:1fr 1fr} .card{padding:32px 28px} main{padding:28px 20px 8px} }
+
+  .quiz-q{padding:20px 0; border-top:1px solid var(--border)}
+  .quiz-q:first-of-type{border-top:0; padding-top:4px}
+  .quiz-q .q{font-size:20px; font-weight:700; line-height:1.55; margin:0}
+  .ox{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px}
+  .ox button{
+    min-height:60px; font-size:24px; font-weight:700; border-radius:12px;
+    border:1px solid var(--border-strong); background:var(--bg); color:var(--fg);
+  }
+  .ox button.correct{border-color:var(--positive); background:var(--positive-soft); color:var(--positive)}
+  .ox button.wrong{border-color:var(--negative); background:var(--negative-soft); color:var(--negative)}
+  .score{font-size:18px; font-weight:700; color:var(--accent); margin-top:16px}
+  .score.complete{color:var(--positive)}
+
+  /* bottom nav */
+  .bottomnav{
+    position:fixed; left:0; right:0; bottom:0; z-index:20;
+    background:var(--bg); border-top:1px solid var(--border);
+    padding:12px 16px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  }
+  .bottomnav-inner{max-width:720px; margin:0 auto; display:grid; grid-template-columns:1fr 1.4fr; gap:12px}
+  .btn{min-height:56px; border-radius:12px; font-size:18px; font-weight:700; padding:12px 16px}
+  .btn-prev{background:var(--bg); border:1px solid var(--border-strong); color:var(--fg)}
+  .btn-next{background:var(--accent); border:1px solid var(--accent); color:#fff}
+  .btn-next:active{background:var(--accent-press)}
+  .btn[disabled]{opacity:.4; cursor:default}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <span class="where" id="where">시작</span>
+    <div class="track" role="progressbar" aria-label="수업 진행" aria-valuemin="1" aria-valuemax="14" aria-valuenow="1" id="track"><i id="fill"></i></div>
+    <span class="count" id="count">1 / 14</span>
+  </div>
+</header>
+
+<main id="main">
+
+  <!-- 1 -->
+  <section class="slide" data-label="시작">
+    <div class="card">
+      <p class="eyebrow">경운대학교 작업치료학과 · 작업치료학개론 2주차 (제2장)</p>
+      <h1>작업치료 실행체계: 구성범주와 과정</h1>
+      <div class="meta">
+        <span>조영남 PhD. OTR.</span>
+        <span>1학년 40명 (50분 통합 강의안)</span>
+      </div>
+    </div>
+    <div class="card">
+      <p class="lead" style="margin:0">한 화면씩 넘기며 눌러 보고, 골라 보고, 적어 보세요.</p>
+      <p class="notice">입력한 내용은 이 화면에만 표시되고 저장·전송되지 않아요.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide" data-label="학습목표">
+    <div class="card">
+      <p class="eyebrow">오늘의 학습목표</p>
+      <h2>2주차 핵심 역량</h2>
+      <div class="quote">“OTPF의 구성범주와 실행과정을 이해하고 사례에 적용해 설명할 수 있다.”</div>
+      <ul class="chips">
+        <li>변천 과정</li><li>8가지 작업 영역</li><li>대상자 특성</li><li>수행기술</li><li>평가-중재-성과</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide" data-label="현장 사례">
+    <div class="card">
+      <p class="eyebrow">현장 사례 · 1학년 민수의 아침 식사 준비</p>
+      <h2>같은 ‘요리’도 사람마다 보는 요소가 완전히 다르다</h2>
+      <div class="quote">“민수가 라면을 끓일 때, 작업치료사는 ‘손가락 힘’ 외에 무엇을 함께 살펴볼까?”</div>
+      <p class="lead"><strong>참여 지점: 옆 친구와 10초 동안 떠오르는 요소 2가지 말하기</strong></p>
+      <label class="field" for="case-elements">떠오르는 요소 2가지 적어 보기</label>
+      <input type="text" id="case-elements" placeholder="요소 2가지를 적어 보세요" autocomplete="off">
+      <p class="notice">입력한 내용은 이 화면에만 표시되고 저장·전송되지 않아요.</p>
+    </div>
+    <div class="card">
+      <button type="button" class="reveal-btn" data-reveal aria-expanded="false">OTPF라는 지도가 있으면 무엇이 보일까요? 눌러서 펼치기</button>
+      <div class="reveal-body"><p>OTPF라는 지도가 있으면 보이지 않던 일상의 조각이 한눈에 보입니다.</p></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide" data-label="변천 과정">
+    <div class="card">
+      <h2>실행체계는 전문용어집에서 출발해 ICF를 품었다</h2>
+      <div class="step"><div class="n">1</div><div><div class="when">1979</div><div class="t">용어집 1판 · 결과 보고 체계</div><div class="muted">작업치료 영역 최초 기술.</div></div></div>
+      <div class="step"><div class="n">2</div><div><div class="when">1989~1994</div><div class="t">2~3판 · 영역·요소·배경</div><div class="muted">작업수행배경 개념 추가.</div></div></div>
+      <div class="step"><div class="n">3</div><div><div class="when">2001</div><div class="t">WHO · ICF 발표</div><div class="muted">기능·장애·건강 국제분류.</div></div></div>
+      <div class="step"><div class="n">4</div><div><div class="when">2002</div><div class="t">OTPF-1 · 실행체계 출범</div><div class="muted">6개 구성범주와 과정 정립.</div></div></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide" data-label="OTPF 2판 · 3판">
+    <div class="card">
+      <h2>2판은 수면을 더했고, 3판은 활동요구를 과정으로 옮겼다</h2>
+      <div class="duo">
+        <div class="box">
+          <div class="en">2008</div>
+          <h3>OTPF 2판</h3>
+          <p>휴식과 수면 추가. 수행기술 5가지 영역 세분화.</p>
+        </div>
+        <div class="box strong">
+          <div class="en">2014</div>
+          <h3>OTPF 3판</h3>
+          <p>활동요구 → 과정 이동. 구성범주에서 과정 영역으로 통합.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>보기를 골라 보세요</h3>
+      <p class="muted" style="margin:0">OTPF 2판(2008)에서 추가된 것은 무엇일까요?</p>
+      <div class="choices" data-choice data-why="해설: 2008 · OTPF 2판에서 휴식과 수면이 추가되고, 수행기술 5가지 영역이 세분화됐어요.">
+        <button type="button" class="choice" data-correct="true"><span class="mark">가</span>휴식과 수면</button>
+        <button type="button" class="choice" data-correct="false"><span class="mark">나</span>활동요구의 과정 이동</button>
+      </div>
+      <div class="explain" data-explain aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide" data-label="구성범주">
+    <div class="card">
+      <h2>구성범주(Domain)는 동등한 중요도로 상호작용한다</h2>
+      <div class="grid4">
+        <div class="box"><h3>작업</h3><p>8가지 삶의 활동.</p></div>
+        <div class="box"><h3>대상자 특성</h3><p>가치·신체기능·구조.</p></div>
+        <div class="box"><h3>수행기술·양상</h3><p>기술과 습관·역할.</p></div>
+        <div class="box"><h3>배경 및 환경</h3><p>주변 상황과 맥락.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide" data-label="작업 영역 ①">
+    <div class="card">
+      <h2>작업 영역 ① 돌봄·수면·배움은 일상의 기초를 세운다</h2>
+      <p class="muted">하나씩 읽고 체크해 보세요.</p>
+      <label class="check" aria-label="ADL (일상생활) 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">01</span><span class="t">ADL (일상생활)</span><br><span class="d">자신의 몸을 돌보는 기본 활동.</span></span></label>
+      <label class="check" aria-label="IADL (수단적) 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">02</span><span class="t">IADL (수단적)</span><br><span class="d">가정·지역사회 지원 복잡한 활동.</span></span></label>
+      <label class="check" aria-label="휴식과 수면 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">03</span><span class="t">휴식과 수면</span><br><span class="d">능동적 참여 지지하는 회복.</span></span></label>
+      <label class="check" aria-label="교육 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">04</span><span class="t">교육</span><br><span class="d">환경 참여와 배움에 필요한 활동.</span></span></label>
+      <p class="status" data-status="areas">8가지 작업 영역 중 0개 확인</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide" data-label="작업 영역 ②">
+    <div class="card">
+      <h2>작업 영역 ② 일·놀이·여가·사회참여는 삶의 의미를 채운다</h2>
+      <p class="muted">이어서 하나씩 읽고 체크해 보세요.</p>
+      <label class="check" aria-label="일 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">05</span><span class="t">일</span><br><span class="d">보수 활동 또는 자원봉사 참여.</span></span></label>
+      <label class="check" aria-label="놀이 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">06</span><span class="t">놀이</span><br><span class="d">즐거움·재미를 주는 자연스러운 활동.</span></span></label>
+      <label class="check" aria-label="여가 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">07</span><span class="t">여가</span><br><span class="d">의무감 없이 자발적 참여.</span></span></label>
+      <label class="check" aria-label="사회 참여 확인"><input type="checkbox" data-check="areas">
+        <span><span class="num">08</span><span class="t">사회 참여</span><br><span class="d">사회적 체계 속 타인과 상호작용.</span></span></label>
+      <p class="status" data-status="areas">8가지 작업 영역 중 0개 확인</p>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide" data-label="대상자 특성">
+    <div class="card">
+      <h2>대상자 특성은 마음의 가치와 몸의 기능·구조를 담는다</h2>
+      <ul class="rows">
+        <li><div class="t">가치 · 신념 · 영성</div><div class="d">작업 개입에 영향 주는 지각·동기.</div></li>
+        <li><div class="t">신체기능</div><div class="d">심리적 기능 포함한 생리학적 기능.</div></li>
+        <li><div class="t">신체구조</div><div class="d">신경계 등 해부학적 기관·구조.</div></li>
+      </ul>
+    </div>
+    <div class="card">
+      <button type="button" class="reveal-btn" data-reveal aria-expanded="false">심리적 기능은 어디에 포함될까요? 눌러서 펼치기</button>
+      <div class="reveal-body"><p><strong>신체기능</strong> — 심리적 기능 포함한 생리학적 기능.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide" data-label="수행기술">
+    <div class="card">
+      <h2>수행기술은 관찰 가능한 작업 수행의 구체적 행동이다</h2>
+      <ul class="rows">
+        <li><div class="t">운동기술</div><div class="d">자신이나 물체를 움직이는 기술.</div></li>
+        <li><div class="t">처리기술</div><div class="d">도구 선택·수행 문제 해결 기술.</div></li>
+        <li><div class="t">사회적 상호작용기술</div><div class="d">타인과 교류 시 보이는 기술.</div></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>보기를 골라 보세요</h3>
+      <p class="muted" style="margin:0">“도구 선택·수행 문제 해결 기술”은 어느 기술일까요?</p>
+      <div class="choices" data-choice data-why="해설: 처리기술은 도구 선택·수행 문제 해결 기술이에요.">
+        <button type="button" class="choice" data-correct="false"><span class="mark">가</span>운동기술</button>
+        <button type="button" class="choice" data-correct="true"><span class="mark">나</span>처리기술</button>
+      </div>
+      <div class="explain" data-explain aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide" data-label="수행양상과 배경">
+    <div class="card">
+      <h2>수행양상과 배경은 작업이 일어나는 리듬과 무대다</h2>
+      <div class="duo">
+        <div class="box">
+          <div class="en">Patterns</div>
+          <h3>수행양상</h3>
+          <p>습관 · 일과 · 관습 · 역할. 작업 개입 시 사용하는 특징적 형태.</p>
+        </div>
+        <div class="box strong">
+          <div class="en">Context</div>
+          <h3>배경 및 환경</h3>
+          <p>주변의 밀접한 상황. 대상자 내·외부의 다양한 조건.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>내 하루에서 찾아 눌러 보세요</h3>
+      <p class="muted" style="margin:0">수행양상 네 가지 중 내 하루에 있는 것을 눌러 보세요.</p>
+      <div class="pick" data-pick="patterns" data-pick-label="눌러 본 수행양상" data-pick-unit="가지">
+        <button type="button" aria-pressed="false">습관</button>
+        <button type="button" aria-pressed="false">일과</button>
+        <button type="button" aria-pressed="false">관습</button>
+        <button type="button" aria-pressed="false">역할</button>
+      </div>
+      <p class="status" data-pick-status="patterns">눌러 본 수행양상 0가지</p>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide" data-label="시범">
+    <div class="card">
+      <p class="eyebrow">[시범]</p>
+      <h2>‘라면 끓이기’를 OTPF 렌즈로 분석하기</h2>
+      <h3>보기를 골라 보세요</h3>
+      <p class="muted" style="margin:0">‘라면 끓이기’는 8가지 작업 영역 중 어디에 속할까요?</p>
+      <div class="choices" data-choice data-why="해설: 작업 영역은 IADL (식사 준비) — 화구·조리도구 활용이에요.">
+        <button type="button" class="choice" data-correct="false"><span class="mark">가</span>ADL (일상생활)</button>
+        <button type="button" class="choice" data-correct="true"><span class="mark">나</span>IADL (수단적)</button>
+      </div>
+      <div class="explain" data-explain aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <button type="button" class="reveal-btn" data-reveal aria-expanded="false">OTPF 렌즈 분석 눌러서 펼치기</button>
+      <div class="reveal-body">
+        <ul class="rows">
+          <li><div class="t">작업 영역 · IADL (식사 준비)</div><div class="d">화구·조리도구 활용.</div></li>
+          <li><div class="t">대상자 특성 · 근력·기억·신념</div><div class="d">냄비 무게 감당.</div></li>
+          <li><div class="t">수행기술 · 운동·처리기술</div><div class="d">봉지 뜯기·순서 기억.</div></li>
+          <li><div class="t">수행양상·배경 · 자취생·기숙사</div><div class="d">야식 습관·주방 환경.</div></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide" data-label="적용">
+    <div class="card">
+      <p class="eyebrow">[적용]</p>
+      <h2>조별로 대학생의 하루 작업 하나를 분석한다</h2>
+      <p class="lead"><strong>참여 지점: 조별 토의 7분 → 대표 2개 조 공유 3분</strong></p>
+      <h3>선택 주제 하나를 골라 보세요</h3>
+      <div class="topics" data-pick="topics" data-pick-single="true" data-pick-label="고른 주제" data-pick-unit="개">
+        <button type="button" aria-pressed="false">① 버스 타고 등교하기</button>
+        <button type="button" aria-pressed="false">② 카페에서 아르바이트</button>
+        <button type="button" aria-pressed="false">③ 도서관 과제 작성</button>
+      </div>
+      <p class="status" data-pick-status="topics">고른 주제 0개</p>
+    </div>
+    <div class="card">
+      <p class="muted">조별로 하나씩 해 보고 체크해 보세요.</p>
+      <label class="check" aria-label="영역 분류 확인"><input type="checkbox" data-check="apply">
+        <span><span class="t">영역 분류</span><br><span class="d">8가지 작업 영역 중 어디에 속할까?</span></span></label>
+      <label class="check" aria-label="기술 분석 확인"><input type="checkbox" data-check="apply">
+        <span><span class="t">기술 분석</span><br><span class="d">운동·처리·사회적 상호작용기술 찾기</span></span></label>
+      <label class="check" aria-label="과정 적용 확인"><input type="checkbox" data-check="apply">
+        <span><span class="t">과정 적용</span><br><span class="d">평가 단계에서 어떤 질문을 먼저 할까?</span></span></label>
+      <p class="status" data-status="apply">0 / 3 완료</p>
+      <label class="field" for="apply-question">평가 단계에서 먼저 할 질문 적어 보기</label>
+      <input type="text" id="apply-question" placeholder="먼저 할 질문을 적어 보세요" autocomplete="off">
+      <p class="notice">입력한 내용은 이 화면에만 표시되고 저장·전송되지 않아요.</p>
+    </div>
+  </section>
+
+  <!-- 14 : 확인 퀴즈 + 출구카드 -->
+  <section class="slide" data-label="확인 퀴즈 · 출구카드">
+    <div class="card">
+      <p class="eyebrow">[확인 퀴즈]</p>
+      <h2>제2장 핵심 개념 점검하기</h2>
+
+      <div class="quiz-q" data-quiz data-answer="O"
+           data-why="정답: Q1 (O - 2008 · OTPF 2판, 휴식과 수면 추가)">
+        <p class="q">Q1. OTPF 2판(2008)에서 새롭게 추가된 작업영역은 ‘휴식과 수면’이다. ( O / X )</p>
+        <div class="ox">
+          <button type="button" data-ox="O" aria-label="Q1 O 고르기">O</button>
+          <button type="button" data-ox="X" aria-label="Q1 X 고르기">X</button>
+        </div>
+        <div class="explain" data-explain aria-live="polite"></div>
+      </div>
+
+      <div class="quiz-q" data-quiz data-answer="X"
+           data-why="정답: Q2 (X - 관찰을 통한 분석은 ‘작업수행분석’)">
+        <p class="q">Q2. 작업치료 과정에서 실제 수행을 관찰해 방해 요소를 찾는 것은 ‘작업프로파일’이다. ( O / X )</p>
+        <div class="ox">
+          <button type="button" data-ox="O" aria-label="Q2 O 고르기">O</button>
+          <button type="button" data-ox="X" aria-label="Q2 X 고르기">X</button>
+        </div>
+        <div class="explain" data-explain aria-live="polite"></div>
+      </div>
+
+      <div class="quiz-q" data-quiz data-answer="O"
+           data-why="정답: Q3 (O - 작업, 대상자 특성, 수행기술·양상, 배경 및 환경은 동등한 중요도로 상호작용한다)">
+        <p class="q">Q3. 구성범주(Domain)는 동등한 중요도로 상호작용한다. ( O / X )</p>
+        <div class="ox">
+          <button type="button" data-ox="O" aria-label="Q3 O 고르기">O</button>
+          <button type="button" data-ox="X" aria-label="Q3 X 고르기">X</button>
+        </div>
+        <div class="explain" data-explain aria-live="polite"></div>
+      </div>
+
+      <p class="score" id="score" aria-live="polite">확인 문제 0 / 3 답했어요</p>
+    </div>
+
+    <div class="card">
+      <p class="eyebrow">출구카드 작성 (45~50분)</p>
+      <h2>OTPF로 바라본 나의 하루 정리</h2>
+
+      <h3>1. 오늘 배운 8가지 작업 영역 중 나에게 가장 큰 영역 1가지</h3>
+      <div class="pick" data-pick="exit-area" data-pick-single="true" data-pick-label="고른 영역" data-pick-unit="개">
+        <button type="button" aria-pressed="false">ADL (일상생활)</button>
+        <button type="button" aria-pressed="false">IADL (수단적)</button>
+        <button type="button" aria-pressed="false">휴식과 수면</button>
+        <button type="button" aria-pressed="false">교육</button>
+        <button type="button" aria-pressed="false">일</button>
+        <button type="button" aria-pressed="false">놀이</button>
+        <button type="button" aria-pressed="false">여가</button>
+        <button type="button" aria-pressed="false">사회 참여</button>
+      </div>
+      <p class="status" data-pick-status="exit-area">고른 영역 0개</p>
+
+      <label class="field" for="exit-term">2. 아직 헷갈리는 구성범주 용어 1가지 적기</label>
+      <input type="text" id="exit-term" placeholder="헷갈리는 용어 1가지를 적어 보세요" autocomplete="off">
+
+      <label class="field" for="pledge">한 줄 다짐 적기</label>
+      <input type="text" id="pledge" placeholder="오늘 수업을 마치고 다짐 한 줄" autocomplete="off">
+      <div class="preview" id="pledgePreview" aria-live="polite" hidden></div>
+
+      <p class="notice">입력한 내용은 이 화면에만 표시되고 저장·전송되지 않아요.</p>
+    </div>
+
+    <div class="card">
+      <p class="lead" style="margin:0"><strong>다음 주 예고:</strong> 제3장 작업치료 이론의 틀과 접근법</p>
+    </div>
+  </section>
+
+</main>
+
+<nav class="bottomnav" aria-label="화면 이동">
+  <div class="bottomnav-inner">
+    <button type="button" class="btn btn-prev" id="prev">이전</button>
+    <button type="button" class="btn btn-next" id="next">다음</button>
+  </div>
+</nav>
+
+<script>
+(function(){
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var idx = 0;
+  var prev = document.getElementById('prev');
+  var next = document.getElementById('next');
+  var where = document.getElementById('where');
+  var count = document.getElementById('count');
+  var fill = document.getElementById('fill');
+  var track = document.getElementById('track');
+
+  function show(i){
+    idx = Math.max(0, Math.min(total - 1, i));
+    slides.forEach(function(s, n){ s.classList.toggle('active', n === idx); });
+    where.textContent = slides[idx].getAttribute('data-label') || '';
+    count.textContent = (idx + 1) + ' / ' + total;
+    fill.style.width = ((idx + 1) / total * 100) + '%';
+    track.setAttribute('aria-valuenow', String(idx + 1));
+    track.setAttribute('aria-valuemax', String(total));
+    prev.disabled = idx === 0;
+    next.disabled = idx === total - 1;
+    next.textContent = idx === total - 1 ? '마지막 화면' : '다음';
+    window.scrollTo(0, 0);
+  }
+  prev.addEventListener('click', function(){ show(idx - 1); });
+  next.addEventListener('click', function(){ show(idx + 1); });
+  document.addEventListener('keydown', function(e){
+    var tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (e.key === 'ArrowRight') show(idx + 1);
+    if (e.key === 'ArrowLeft') show(idx - 1);
+  });
+
+  /* 눌러서 답 펼치기 */
+  document.querySelectorAll('[data-reveal]').forEach(function(btn){
+    btn.setAttribute('data-label-closed', btn.textContent);
+    btn.addEventListener('click', function(){
+      var body = btn.nextElementSibling;
+      var open = body.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+      btn.textContent = open ? '접기' : btn.getAttribute('data-label-closed');
+    });
+  });
+
+  /* 보기를 고르면 바로 해설 */
+  document.querySelectorAll('[data-choice]').forEach(function(group){
+    var explain = group.parentElement.querySelector('[data-explain]');
+    var why = group.getAttribute('data-why') || '';
+    group.querySelectorAll('.choice').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var correct = btn.getAttribute('data-correct') === 'true';
+        group.querySelectorAll('.choice').forEach(function(b){
+          b.classList.remove('correct', 'wrong');
+          if (b.getAttribute('data-correct') === 'true') b.classList.add('correct');
+        });
+        if (!correct) btn.classList.add('wrong');
+        explain.className = 'explain open ' + (correct ? 'ok' : 'no');
+        explain.innerHTML = '<p><strong>' + (correct ? '맞았어요. ' : '다시 살펴보세요. ') + '</strong>' + why + '</p>';
+      });
+    });
+  });
+
+  /* 체크리스트 */
+  function refreshChecks(name){
+    var boxes = document.querySelectorAll('[data-check="' + name + '"]');
+    var done = 0;
+    boxes.forEach(function(b){
+      b.closest('.check').classList.toggle('done', b.checked);
+      if (b.checked) done++;
+    });
+    document.querySelectorAll('[data-status="' + name + '"]').forEach(function(status){
+      if (name === 'areas'){
+        status.textContent = '8가지 작업 영역 중 ' + done + '개 확인' + (done === boxes.length ? ' — 다 확인했어요' : '');
+      } else {
+        status.textContent = done + ' / ' + boxes.length + ' 완료' + (done === boxes.length ? ' — 다 했어요' : '');
+      }
+      status.classList.toggle('complete', done === boxes.length);
+    });
+  }
+  ['areas', 'apply'].forEach(function(name){
+    document.querySelectorAll('[data-check="' + name + '"]').forEach(function(b){
+      b.addEventListener('change', function(){ refreshChecks(name); });
+    });
+    refreshChecks(name);
+  });
+
+  /* 칩 · 주제 고르기 */
+  document.querySelectorAll('[data-pick]').forEach(function(group){
+    var name = group.getAttribute('data-pick');
+    var single = group.getAttribute('data-pick-single') === 'true';
+    var label = group.getAttribute('data-pick-label') || '고른 항목';
+    var unit = group.getAttribute('data-pick-unit') || '개';
+    var status = document.querySelector('[data-pick-status="' + name + '"]');
+    function refresh(){
+      var picked = group.querySelectorAll('[aria-pressed="true"]');
+      var names = Array.prototype.map.call(picked, function(b){ return b.textContent.trim(); });
+      status.textContent = label + ' ' + picked.length + unit + (names.length ? ' · ' + names.join(', ') : '');
+    }
+    group.querySelectorAll('button').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var on = btn.getAttribute('aria-pressed') !== 'true';
+        if (single && on){
+          group.querySelectorAll('button').forEach(function(b){ b.setAttribute('aria-pressed', 'false'); });
+        }
+        btn.setAttribute('aria-pressed', String(on));
+        refresh();
+      });
+    });
+    refresh();
+  });
+
+  /* 확인 문제 O/X */
+  var answered = {};
+  var score = document.getElementById('score');
+  document.querySelectorAll('[data-quiz]').forEach(function(q, qi){
+    var answer = q.getAttribute('data-answer');
+    var why = q.getAttribute('data-why');
+    var explain = q.querySelector('[data-explain]');
+    q.querySelectorAll('[data-ox]').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var correct = btn.getAttribute('data-ox') === answer;
+        q.querySelectorAll('[data-ox]').forEach(function(b){
+          b.classList.remove('correct', 'wrong');
+          if (b.getAttribute('data-ox') === answer) b.classList.add('correct');
+        });
+        if (!correct) btn.classList.add('wrong');
+        explain.className = 'explain open ' + (correct ? 'ok' : 'no');
+        explain.innerHTML = '<p><strong>' + (correct ? '맞았어요. ' : '다시 살펴보세요. ') + '</strong>' + why + '</p>';
+        answered[qi] = correct;
+        var n = Object.keys(answered).length;
+        var right = Object.keys(answered).filter(function(k){ return answered[k]; }).length;
+        score.textContent = '확인 문제 ' + n + ' / 3 답했어요' + (n === 3 ? ' · 맞힌 문제 ' + right + '개' : '');
+        score.classList.toggle('complete', n === 3);
+      });
+    });
+  });
+
+  /* 한 줄 다짐 미리보기 */
+  var pledge = document.getElementById('pledge');
+  var pledgePreview = document.getElementById('pledgePreview');
+  pledge.addEventListener('input', function(){
+    var v = pledge.value.trim();
+    pledgePreview.hidden = !v;
+    pledgePreview.textContent = v ? '내 다짐: ' + v : '';
+  });
+
+  show(0);
+})();
+</script>
+</body>
+</html>
